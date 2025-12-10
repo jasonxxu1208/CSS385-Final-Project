@@ -74,12 +74,12 @@ public class EdgeSpawner : MonoBehaviour
         {
             rb = obj.AddComponent<Rigidbody2D>();
             rb.gravityScale = 0;
-            rb.drag = 0;
-            rb.angularDrag = 0;
+            rb.linearDamping = 0;
+            rb.angularDamping = 0;
         }
 
         float speed = Random.Range(minSpeed, maxSpeed);
-        rb.velocity = moveDir * speed;
+        rb.linearVelocity = moveDir * speed;
         rb.angularVelocity = Random.Range(-60f, 60f);
     }
 }

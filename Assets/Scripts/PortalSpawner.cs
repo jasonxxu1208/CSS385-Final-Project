@@ -29,6 +29,5 @@ public class PortalSpawner : MonoBehaviour
 
         Vector3 randomPos = new Vector3(Random.Range(xRange.x, xRange.y), spawnY, 0f);
         activePortal = Instantiate(portalPrefab, randomPos, Quaternion.identity);
-        Debug.Log($"🌀 Portal spawned at {randomPos}");
     }
 }
