@@ -1,7 +1,19 @@
 # CSS385-A-FinalProject
 
-# Prototype (Checkpoint 2)
-Game Pitch
+# Final Submission
+ # List of contributions
+ This is a solo project.
+ # Video Demonstration
+ https://youtu.be/58N_40_6WPs
+ # One completed "stage" or "level"
+ The player can start a new game and collect components to upgrade their spaceship, and return to the space again after upgrade. Each time of entering the portal will slightly increase the game difficulty. Score will increase as the player's survive time increase.
+ # Next step
+ - Import more sound effect on components collection, click buttons
+ - Add some visual effect to make the GameScene more like space
+ - Adding enemy into the game
+ - Polish the UI
+
+# Game Pitch
 
 Pilot a recovery rocket through drifting debris and mechanical ruins in orbit — collect lost ship components, manage your cargo weight, and return through a space-time portal before being destroyed.
 
@@ -48,48 +60,9 @@ Splash Screen / Pause Menu:
 Includes Start, Continue, Restart, and Exit options.
 Serves as both a splash screen and pause system.
 
-Cargo Progress Bar:
+Cargo Capacity:
 Shows collected components (0–10).
 Updates dynamically and displays Cargo: X / 10.
 
 Visuals:
-Rocket thruster animation (boosterFlame) activates during thrust.
 Portal and gears visually rotate and drift to simulate space motion.
-
-# Video Demonstration
-https://youtu.be/VNxFe-jdDjQ
-Due to the Upgrade Scene isnt created yet, so touching of portal will exit the game
-
-# Current Features Implemented
-
-Working player movement and shooting system
-
-Shield mechanic with cooldown
-
-Cargo system and progress bar
-
-Weighted speed mechanic (slower with more cargo)
-
-Pause/Resume functionality
-
-Obstacle and component object pooling
-
-Portal spawning every 60 seconds
-
-Game-over and restart logic
-
-UI built using Unity UI Toolkit
-
-# Next Steps
-
-Introduce enemy drones
-
-Add background parallax
-
-Sound effects and background music
- 
-Mission completion animation instead of instant
-
-Spaceship upgrade system
- 
-Better UI(Start Scene and Base Scene)
