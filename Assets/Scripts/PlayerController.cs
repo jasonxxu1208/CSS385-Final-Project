@@ -4,11 +4,13 @@ using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
 using UnityEngine.Video;
+using TMPro;
 
 public class PlayerController : MonoBehaviour
 {
     [Header("UI Panels")]
     public GameObject mainPanel;
+
     [Header("Movement")]
     public float moveSpeed = 4f;
     private Rigidbody2D rb;
@@ -30,7 +32,7 @@ public class PlayerController : MonoBehaviour
     [Header("Cargo")]
     public int maxCargo = 10;
     private int currentCargo = 0;
-    public ProgressBar cargoBar;   // Assigned in inspector
+    public TextMeshProUGUI cargoText;
     private bool cargoFull => currentCargo >= maxCargo;
 
     [Header("Effects")]
@@ -40,23 +42,38 @@ public class PlayerController : MonoBehaviour
     public VideoPlayer portalVideoPlayer;
     public AudioSource portalMusicSource;
     public AudioClip portalMusicClip;
-    public AudioSource backgroundMusic;
 
     private bool controlsEnabled = true;
+
+    public TextMeshProUGUI scoreText;
+    public float score = 0f;
+
+    [Header("Upgrade Multipliers")]
+    public float movementBonusPerLevel = 0.10f;   // +10% per level
+    public float shieldCooldownBonus = 0.10f;     // -10% cooldown per level
+    public float shootingBonusPerLevel = 0.10f;   // +10% faster shooting per level
+    public int cargoBonusPerLevel = 10;           // triangular growth: 10, +10, +20, +30, +40, ...
 
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
         Time.timeScale = 1f;
 
+        ApplyUpgradeStats();
         // Setup cargo bar
-        if (cargoBar != null)
-        {
-            cargoBar.lowValue = 0;
-            cargoBar.highValue = maxCargo;
-            cargoBar.value = 0;
-            cargoBar.title = $"Cargo: {currentCargo}/{maxCargo}";
-        }
+        if (cargoText != null)
+        cargoText.text = $"{currentCargo}/{maxCargo}";
+        Debug.Log("=== PLAYER STATS AFTER APPLYUPGRADE ===");
+        Debug.Log("Movement Speed: " + moveSpeed);
+        Debug.Log("Fire Rate (Shooting Interval): " + fireRate);
+        Debug.Log("Shield Interval: " + shieldRate);
+        Debug.Log("Max Cargo: " + maxCargo);
+        Debug.Log("Upgrade Levels -> Move: " + PlayerUpgrades.movementLevel +
+                " | Shoot: " + PlayerUpgrades.shootLevel +
+                " | Shield: " + PlayerUpgrades.shieldLevel +
+                " | Cargo: " + PlayerUpgrades.cargoLevel);
+        Debug.Log("=======================================");
+        AudioManager.Instance.PlayGameMusic();
     }
 
     void Update()
@@ -65,7 +82,10 @@ public class PlayerController : MonoBehaviour
 
         fireTimer += Time.deltaTime;
         shieldTimer += Time.deltaTime;
+        score += Time.deltaTime * 10f;
 
+        if (scoreText != null)
+            scoreText.text = $"Score: {Mathf.FloorToInt(score)}";
         HandleMovementInput();
         HandleActions();
     }
@@ -102,7 +122,7 @@ public class PlayerController : MonoBehaviour
             fireTimer = 0f;
         }
 
-        if (kb.jKey.isPressed && shieldTimer >= shieldRate)
+        if (PlayerUpgrades.shieldLevel > 0 && kb.jKey.isPressed && shieldTimer >= shieldRate)
         {
             ActivateShield();
             shieldTimer = 0f;
@@ -160,20 +180,17 @@ public class PlayerController : MonoBehaviour
 
         currentCargo++;
         component.SetActive(false);
-
-        UpdateCargoBar();
+        PlayerUpgrades.components++;
+        UpdateCargoText();
 
         if (cargoFull)
             DisableComponentColliders();
     }
 
-    void UpdateCargoBar()
+    void UpdateCargoText()
     {
-        if (cargoBar != null)
-        {
-            cargoBar.value = currentCargo;
-            cargoBar.title = $"Cargo: {currentCargo}/{maxCargo}";
-        }
+        if (cargoText != null)
+            cargoText.text = $"{currentCargo}/{maxCargo}";
     }
 
     void DisableComponentColliders()
@@ -209,5 +226,35 @@ public class PlayerController : MonoBehaviour
     {
         yield return new WaitForSecondsRealtime(sec);
         SceneManager.LoadScene("UpgradeScene");
+    }
+
+    public void ApplyUpgradeStats()
+    {
+        // Movement Upgrade
+        moveSpeed = 4f * (1f + PlayerUpgrades.movementLevel * movementBonusPerLevel);
+
+        // Shooting Upgrade
+        fireRate = 0.5f * (1f - PlayerUpgrades.shootLevel * shootingBonusPerLevel);
+        fireRate = Mathf.Max(0.1f, fireRate); // don't go below 0.1 sec
+
+        // Shield Upgrade
+        if (PlayerUpgrades.shieldLevel == 0)
+        {
+            shieldRate = 999f;   // disables shield
+        }
+        else
+        {
+            float cooldownReduction = (PlayerUpgrades.shieldLevel - 1) * shieldCooldownBonus;
+            shieldRate = 5f * (1f - cooldownReduction);
+            shieldRate = Mathf.Max(1f, shieldRate); // don't reduce below 1 sec
+        }
+
+        // Cargo Upgrade
+        int baseCargo = 10;
+
+        // triangular growth: 10, +10, +20, +30, +40, ...
+        int triangularIncrease = PlayerUpgrades.cargoLevel * (PlayerUpgrades.cargoLevel + 1) / 2;
+
+        maxCargo = baseCargo + cargoBonusPerLevel * triangularIncrease;
     }
 }

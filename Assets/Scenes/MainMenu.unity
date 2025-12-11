@@ -322,7 +322,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AudioManager
   mixer: {fileID: 24100000, guid: 7ea63d2fd7431634f97544021870b62b, type: 2}
   musicSource: {fileID: 200301707}
-  mainMenuMusic: {fileID: 8300000, guid: a60e358ac1eb9774f89f72980b0d87c1, type: 3}
+  mainMenuMusic: {fileID: 8300000, guid: ec6eb039e4550e94292280ed4412e99b, type: 3}
   gameMusic: {fileID: 8300000, guid: a60e358ac1eb9774f89f72980b0d87c1, type: 3}
 --- !u!4 &200301706
 Transform:
@@ -793,7 +793,7 @@ MonoBehaviour:
 
 
 
-    -S key to activate shield(need
+    -J key to activate shield(need
     upgrade to enable shield)
 
 
